@@ -9,7 +9,7 @@ def _get_supabase():
     try:
         url = st.secrets["SUPABASE_URL"]
         key = st.secrets["SUPABASE_KEY"]
-    except Exception:
+    except (KeyError, FileNotFoundError):
         url = os.getenv("SUPABASE_URL", "")
         key = os.getenv("SUPABASE_KEY", "")
     if not url or not key:
@@ -48,7 +48,7 @@ def require_auth():
                 st.session_state["user_email"] = result.user.email
                 st.session_state["access_token"] = result.session.access_token
                 st.rerun()
-        except Exception as e:
+        except ValueError as e:
             error_msg = str(e)
             if "Invalid login" in error_msg or "invalid" in error_msg.lower():
                 st.error("Invalid email or password.")
