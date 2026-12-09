@@ -10,14 +10,14 @@ def _get_supabase():
     try:
         url = st.secrets["SUPABASE_URL"]
         key = st.secrets["SUPABASE_KEY"]
-    except Exception:
+    except (KeyError, FileNotFoundError):
         url = os.getenv("SUPABASE_URL", "")
         key = os.getenv("SUPABASE_KEY", "")
     if url and key:
         try:
             from supabase import create_client
             return create_client(url, key)
-        except Exception:
+        except (ImportError, ValueError):
             pass
     return None
 
@@ -45,7 +45,7 @@ def get_births(site, date_from, date_to):
             .execute()
         )
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
 
 
@@ -76,7 +76,7 @@ def get_maternal_events(site, date_from, date_to):
             .execute()
         )
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
 
 
@@ -105,7 +105,7 @@ def get_ward_census(site, census_date):
             .execute()
         )
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
 
 
@@ -125,7 +125,7 @@ def get_ward_census_range(site, date_from, date_to):
             .execute()
         )
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
 
 
@@ -154,7 +154,7 @@ def get_antenatal_bookings(site, active_only=True):
             q = q.eq("is_active", True)
         result = q.order("edd").execute()
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
 
 
@@ -184,7 +184,7 @@ def get_incidents(site, date_from=None, date_to=None, status=None):
             q = q.eq("status", status)
         result = q.order("incident_date", desc=True).execute()
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
 
 
@@ -212,7 +212,7 @@ def get_audit_scores(site, date_from=None, date_to=None):
             q = q.lte("audit_date", date_to.isoformat())
         result = q.order("audit_date", desc=True).execute()
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
 
 
@@ -240,7 +240,7 @@ def get_staff_training(site, date_from=None, date_to=None):
             q = q.lte("training_date", date_to.isoformat())
         result = q.order("training_date", desc=True).execute()
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
 
 
@@ -263,5 +263,5 @@ def get_kpi_targets(site):
     try:
         result = sb.table("kpi_targets").select("*").eq("site", site).execute()
         return result.data or []
-    except Exception:
+    except (ValueError, AttributeError):
         return []
